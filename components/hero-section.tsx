@@ -1,275 +1,386 @@
 "use client"
 
-import { motion, useScroll, useTransform, useSpring, useInView } from "framer-motion"
-import { ArrowRight, Github, Linkedin, Mail, Code2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useEffect, useRef } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { useRef, useEffect, useState } from "react"
+import { gsap } from "gsap"
+import { PROJECTS, SITE_INFO } from "@/lib/site-data"
+import { useLanguage } from "@/lib/language-context"
+import { getCopy } from "@/lib/translations"
+import { CrimsonBeamsCanvas } from "@/components/crimson-beams-canvas"
+import { DecryptedText, TiltedCard } from "@/components/interactive-primitives"
+import { Magnet, StarBorder } from "@/components/reactbits/magnet"
+import { CountUp, ShinyText } from "@/components/reactbits/text-effects"
+import {
+  MagicBentoCard,
+  MagicBentoGrid,
+} from "@/components/reactbits/magic-bento"
+import {
+  OfficialLogo,
+  TechBadgeIcon,
+  type TechIconKey,
+} from "@/components/tech-icons"
+import {
+  BrandArrowIcon,
+  BrandAwardIcon,
+  BrandCodeBrackets,
+  BrandGlobeIcon,
+  BrandOwnershipIcon,
+  BrandStarIcon,
+} from "@/components/brand-icons"
+
+const HERO_TECHS: TechIconKey[] = [
+  "nextjs",
+  "react",
+  "typescript",
+  "expo",
+  "supabase",
+  "openai",
+  "n8n",
+]
 
 export function HeroSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-10%" }) // Trigger animations earlier
-  const { scrollY } = useScroll()
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
-
-  const y = useTransform(scrollY, [0, 500], [0, 150])
-  const opacity = useTransform(scrollY, [0, 300], [1, 0])
-
-  const springConfig = { damping: 30, stiffness: 200 }
-  const ySpring = useSpring(y, springConfig)
+  const sectionRef = useRef<HTMLElement>(null)
+  const { lang } = useLanguage()
+  const t = getCopy(lang).hero
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY })
-    }
-    window.addEventListener("mousemove", handleMouseMove)
-    return () => window.removeEventListener("mousemove", handleMouseMove)
+    const section = sectionRef.current
+    if (!section) return
+
+    const mm = gsap.matchMedia()
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } })
+
+        tl.from("[data-hero-meta]", {
+          y: 14,
+          opacity: 0,
+          duration: 0.65,
+        })
+          .from(
+            "[data-hero-line]",
+            {
+              yPercent: 112,
+              duration: 0.9,
+              stagger: 0.09,
+            },
+            "-=0.4"
+          )
+          .from(
+            "[data-hero-copy]",
+            {
+              y: 20,
+              opacity: 0,
+              duration: 0.7,
+              stagger: 0.08,
+            },
+            "-=0.5"
+          )
+          .from(
+            "[data-hero-portrait]",
+            {
+              scale: 1.04,
+              opacity: 0,
+              duration: 0.95,
+              ease: "power3.out",
+            },
+            "-=0.8"
+          )
+          .from(
+            "[data-hero-stat]",
+            {
+              y: 16,
+              opacity: 0,
+              duration: 0.6,
+              stagger: 0.06,
+            },
+            "-=0.5"
+          )
+      }, section)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
   }, [])
 
-  const handleSmoothScroll = (targetId: string) => {
-    const targetElement = document.getElementById(targetId)
-    if (targetElement) {
-      if (window.lenis) {
-        window.lenis.scrollTo(targetElement, {
-          offset: -80,
-          duration: 1.5,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        })
-      } else {
-        const offsetTop = targetElement.offsetTop - 80
-        window.scrollTo({
-          top: offsetTop,
-          behavior: "smooth",
-        })
-      }
-    }
-  }
-
   return (
-    <section id="inicio" className="min-h-screen flex items-center justify-center relative overflow-hidden" ref={ref}>
-      {/* Background con video responsivo */}
-      <div className="absolute inset-0 z-0">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="w-full h-full object-cover md:object-center object-[center_20%]"
-          style={{
-            filter: "brightness(1) contrast(1.2)",
-          }}
-        >
-          <source src="/yo/1.webm" type="video/webm" />
-          Your browser does not support the video tag.
-        </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-black/80" />
-      </div>
-
-      {/* Efecto sutil de mouse follow - solo desktop */}
-      <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none hidden md:block">
-        <motion.div
-          className="absolute w-96 h-96 rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(0, 212, 255, 0.03) 0%, transparent 70%)",
-            left: mousePosition.x - 192,
-            top: mousePosition.y - 192,
-          }}
-          animate={{
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 4,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-          }}
-        />
-
-        {/* Elementos geométricos minimalistas */}
-        <motion.div
-          className="absolute top-20 right-20 w-2 h-2 bg-cyan-400/60 rounded-full"
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.6, 1, 0.6],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-          }}
-        />
-      </div>
-
-      <motion.div 
-        className="container mx-auto px-4 sm:px-6 text-center relative z-20 max-w-4xl" 
-        style={{ y: ySpring, opacity }}
+    <section
+      id="inicio"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-void pt-24 pb-8 sm:pt-24 sm:pb-10 lg:pt-28 lg:pb-10"
+    >
+      {/* Subtle darkened code backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20 mix-blend-luminosity"
       >
-        {/* Badge profesional */}
-        <motion.div
-          initial={{ opacity: 0, y: 5 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.1 }} // Minimal duration, no delay for immediate render
-          className="inline-flex items-center gap-2 md:gap-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-full px-4 py-2 md:px-6 md:py-3 mb-8 md:mb-12"
-          style={{ willChange: 'transform, opacity' }}
-        >
-          <Code2 className="w-3 h-3 md:w-4 md:h-4 text-cyan-400" />
-          <span className="text-xs md:text-sm text-white/90 font-medium tracking-wide">Full Stack Developer</span>
-        </motion.div>
+        <Image
+          src="/images/photo-2.jpeg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center blur-[2px]"
+        />
+      </div>
 
-        {/* Título principal más limpio */}
-        <motion.div
-          className="mb-6 md:mb-8"
-          initial={{ opacity: 0, y: 5 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, delay: 0 }} // Removed delay for faster LCP
-        >
-          <h1 
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold leading-tight mb-2 md:mb-4"
-            style={{ 
-              fontSize: 'clamp(2.25rem, 8vw, 6rem)', // Ensures explicit font-size is set
-              willChange: 'transform, opacity' // Optimize for animations
-            }}
-          >
-            <span className="text-white block">Hola, soy</span>
-            <span 
-              className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent block"
+      {/* Animated Crimson Beams + Reactive Tech Grid Canvas */}
+      <CrimsonBeamsCanvas />
+
+      {/* Official MaxitoDev MD </> Watermark in Hero Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 top-1/2 hidden h-[520px] w-[560px] -translate-y-1/2 opacity-[0.07] lg:block"
+      >
+        <Image
+          src="/brand/md-watermark.webp"
+          alt=""
+          fill
+          sizes="560px"
+          className="object-contain"
+        />
+      </div>
+
+      {/* Dark radial vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-void/65 via-void/30 to-void"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-7">
+            <div
+              data-hero-meta
+              className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-carbon-elevated/90 px-4 py-1.5 text-xs font-medium text-titanium backdrop-blur-md sm:text-sm"
             >
-              MaxitoDev
-            </span>
-          </h1>
-        </motion.div>
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-80" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-crimson-bright" />
+              </span>
+              <DecryptedText key={lang} text={t.status} />
+            </div>
 
-        {/* Subtítulo elegante */}
-        <motion.p
-          initial={{ opacity: 0, y: 5 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, delay: 0 }} // Removed delay for faster LCP
-          className="text-base md:text-lg lg:text-xl text-white/80 mb-8 md:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
-          style={{ 
-            willChange: 'transform, opacity',
-            fontSize: 'clamp(1rem, 2.5vw, 1.25rem)' // Explicit font-size for LCP optimization
-          }}
-        >
-          Desarrollo soluciones web modernas y experiencias digitales que conectan 
-          <span className="text-cyan-400"> tecnología</span> con 
-          <span className="text-pink-400"> creatividad</span>
-        </motion.p>
+            <h1 className="font-display text-[2.5rem] font-bold leading-[1.02] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.25rem]">
+              <span className="block overflow-hidden pb-1">
+                <span data-hero-line className="block">
+                  {t.line1}
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <span data-hero-line className="block">
+                  {t.line2}
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <span data-hero-line className="block text-crimson-bright">
+                  {t.line3}
+                </span>
+              </span>
+            </h1>
 
-        {/* Botones de acción limpios */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center mb-12 md:mb-16"
-        >
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              size="lg"
-              className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white px-6 py-3 md:px-8 md:py-3 text-sm md:text-base font-medium rounded-xl border-0 shadow-lg shadow-cyan-500/25 w-full sm:w-auto"
-              onClick={() => handleSmoothScroll("proyectos")}
+            <p
+              data-hero-copy
+              className="mt-5 max-w-2xl text-base leading-relaxed text-titanium-muted sm:text-lg"
             >
-              Ver mi trabajo
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Button>
-          </motion.div>
+              {t.introPrefix}{" "}
+              <strong className="font-semibold text-white">
+                {SITE_INFO.fullName}
+              </strong>{" "}
+              {t.introBody}
+            </p>
 
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              variant="outline"
-              size="lg"
-              className="border border-white/20 text-white hover:bg-white/10 px-6 py-3 md:px-8 md:py-3 text-sm md:text-base bg-white/5 backdrop-blur-sm rounded-xl w-full sm:w-auto"
-              onClick={() => handleSmoothScroll("contacto")}
+            {/* CTAs with React Bits StarBorder + Magnet */}
+            <div
+              data-hero-copy
+              className="mt-7 flex flex-wrap items-center gap-3.5"
             >
-              Hablemos
-            </Button>
-          </motion.div>
-        </motion.div>
+              <Magnet strength={0.22}>
+                <StarBorder>
+                  <Link
+                    href="#contacto"
+                    className="inline-flex h-[46px] items-center gap-2 rounded-[calc(1rem-2px)] bg-crimson px-6 text-sm font-semibold leading-none text-white transition-all duration-200 hover:bg-crimson-hover sm:text-base"
+                  >
+                    {t.ctaPrimary}
+                    <BrandArrowIcon className="h-4 w-4 shrink-0" />
+                  </Link>
+                </StarBorder>
+              </Magnet>
+              <Magnet strength={0.2}>
+                <Link
+                  href="#proyectos"
+                  className="inline-flex h-[50px] items-center gap-2 rounded-2xl border border-white/15 bg-carbon-elevated/90 px-6 text-sm font-semibold leading-none text-white transition-colors duration-200 hover:border-crimson/60 hover:bg-carbon-card sm:text-base"
+                >
+                  {t.ctaSecondary}
+                  <BrandArrowIcon className="h-4 w-4 shrink-0 rotate-90 text-crimson-bright" />
+                </Link>
+              </Magnet>
+            </div>
 
-        {/* Enlaces sociales minimalistas */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="flex justify-center space-x-4 md:space-x-6 mb-12 md:mb-20"
-        >
-          {[
-            { icon: Github, href: "https://github.com/maxitodev", label: "GitHub", color: "hover:text-white" },
-            { icon: Linkedin, href: "https://www.linkedin.com/in/maxitodev/", label: "LinkedIn", color: "hover:text-blue-400" },
-            { icon: Mail, href: "mailto:contacto@maxitodev.com", label: "Email", color: "hover:text-green-400" },
-          ].map((social, index) => (
-            <motion.div
-              key={index}
-              whileHover={{ y: -2, scale: 1.05 }}
-              transition={{ duration: 0.2 }}
+            {/* Shipped Thumbnails + Verified Proof */}
+            <div
+              data-hero-copy
+              className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5"
             >
-              <Link 
-                href={social.href} 
-                className={`text-white/60 ${social.color} transition-all duration-300`} 
-                aria-label={social.label}
-                target={social.href.startsWith('mailto:') ? '_self' : '_blank'}
-                rel={social.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+              <Link
+                href="#proyectos"
+                className="group flex items-center gap-3 rounded-xl border border-white/10 bg-carbon-elevated/85 px-3 py-2 transition-colors hover:border-crimson/50"
               >
-                <social.icon size={20} className="md:w-6 md:h-6" />
+                <div className="flex -space-x-2">
+                  {PROJECTS.slice(0, 4).map((p) => (
+                    <span
+                      key={p.slug}
+                      className="relative h-8 w-8 overflow-hidden rounded-full border-2 border-carbon bg-carbon"
+                    >
+                      <Image
+                        src={p.heroImage}
+                        alt={p.name}
+                        fill
+                        sizes="32px"
+                        className="object-cover"
+                      />
+                    </span>
+                  ))}
+                </div>
+                <div className="text-xs">
+                  <p className="font-semibold text-white group-hover:text-crimson-bright">
+                    {t.shippedTitle}
+                  </p>
+                  <p className="text-titanium-muted">{t.shippedSub}</p>
+                </div>
               </Link>
-            </motion.div>
-          ))}
-        </motion.div>
 
-        {/* Indicador de scroll rediseñado */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 1, delay: 1.2 }}
-          className="flex flex-col items-center space-y-2"
-        >
-          <span className="text-xs text-white/60 font-medium tracking-widest uppercase">Scroll Down</span>
-          <motion.button
-            className="group relative w-8 h-8 md:w-10 md:h-10 bg-gradient-to-b from-cyan-400/20 to-blue-500/20 backdrop-blur-md border border-cyan-400/30 rounded-full hover:from-cyan-400/30 hover:to-blue-500/30 hover:border-cyan-400/50 transition-all duration-300 flex items-center justify-center"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            animate={{ 
-              boxShadow: [
-                "0 0 0 0 rgba(6, 182, 212, 0.4)",
-                "0 0 0 10px rgba(6, 182, 212, 0)",
-                "0 0 0 0 rgba(6, 182, 212, 0.4)"
-              ]
-            }}
-            transition={{
-              boxShadow: {
-                duration: 2,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "easeInOut"
-              }
-            }}
-            onClick={() => handleSmoothScroll("sobre-mi-servicios")}
-            aria-label="Desplazarse hacia abajo para ver más contenido"
-            title="Desplazarse hacia abajo"
-          >
-            {/* Flecha hacia abajo */}
-            <motion.svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="text-cyan-400 md:w-4 md:h-4"
-              animate={{ y: [0, 2, 0] }}
-              transition={{
-                duration: 1.5,
-                repeat: Number.POSITIVE_INFINITY,
-                ease: "easeInOut"
-              }}
+              <a
+                href={SITE_INFO.links.fiverr}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-crimson-bright"
+              >
+                <OfficialLogo iconKey="fiverr" className="h-4 w-4" />
+                {t.fiverrBadge}
+              </a>
+
+              <a
+                href="#resenas"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-titanium-muted transition-colors hover:text-white"
+              >
+                <BrandAwardIcon className="h-4 w-4 text-crimson-bright" />
+                {t.awardBadge}
+              </a>
+            </div>
+          </div>
+
+          {/* Right 3D Tilted Portrait Stage */}
+          <div className="lg:col-span-5">
+            <div
+              data-hero-portrait
+              className="mx-auto max-w-md lg:max-w-none"
             >
-              <path
-                d="M7 13L12 18L17 13M12 6V18"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </motion.svg>
-          </motion.button>
-        </motion.div>
-      </motion.div>
+              <TiltedCard maxTilt={5} className="rounded-[1.75rem]">
+                <div className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-carbon-elevated shadow-[0_24px_70px_rgba(0,0,0,0.65),0_0_45px_rgba(225,29,46,0.16)]">
+                  <div
+                    aria-hidden="true"
+                    className="h-[3px] w-full bg-gradient-to-r from-transparent via-crimson to-transparent"
+                  />
+
+                  <div className="relative aspect-[4/4.1] w-full overflow-hidden bg-crimson">
+                    <Image
+                      src="/brand/max-profile-red.webp"
+                      alt="Max Uriel Sánchez Díaz — Full-Stack & AI Developer (MaxitoDev)"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 92vw, 42vw"
+                      className="object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-carbon-elevated via-carbon-elevated/45 to-transparent"
+                    />
+                  </div>
+
+                  <div className="relative border-t border-white/10 bg-carbon-elevated px-5 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-display text-base font-bold text-white">
+                          Max Sánchez ·{" "}
+                          <span className="text-crimson-bright">MaxitoDev</span>
+                        </p>
+                        <p className="text-xs">
+                          <ShinyText text={t.studioSubtitle} />
+                        </p>
+                      </div>
+                      <a
+                        href={SITE_INFO.links.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-crimson hover:bg-crimson/15"
+                      >
+                        <OfficialLogo iconKey="linkedin" className="h-3.5 w-3.5" />
+                        LinkedIn
+                      </a>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+                      {HERO_TECHS.map((key) => (
+                        <TechBadgeIcon key={key} iconKey={key} size="sm" />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </TiltedCard>
+            </div>
+          </div>
+        </div>
+
+        {/* Tight MagicBento Metrics Strip with CountUp */}
+        <MagicBentoGrid className="mt-7 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-4 lg:gap-4">
+          {[
+            {
+              renderValue: () => <CountUp to={5} decimals={1} suffix="★" />,
+              label: t.stats[0].label,
+              Icon: BrandStarIcon,
+            },
+            {
+              renderValue: () => (
+                <CountUp to={4} suffix={t.stats[1].suffix} />
+              ),
+              label: t.stats[1].label,
+              Icon: BrandGlobeIcon,
+            },
+            {
+              renderValue: () => (
+                <CountUp to={1260} separator="," suffix="+" />
+              ),
+              label: t.stats[2].label,
+              Icon: BrandCodeBrackets,
+            },
+            {
+              renderValue: () => <CountUp to={100} suffix="%" />,
+              label: t.stats[3].label,
+              Icon: BrandOwnershipIcon,
+            },
+          ].map(({ renderValue, label, Icon }) => (
+            <MagicBentoCard key={label} className="h-full">
+              <div data-hero-stat className="flex h-full items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-crimson/30 bg-crimson/10 text-white">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    {renderValue()}
+                  </p>
+                  <p className="truncate text-xs text-titanium-muted">
+                    {label}
+                  </p>
+                </div>
+              </div>
+            </MagicBentoCard>
+          ))}
+        </MagicBentoGrid>
+      </div>
     </section>
   )
 }

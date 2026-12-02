@@ -94,7 +94,7 @@ export async function batchOptimizeImages(
         console.error(`❌ Failed to optimize: ${file}`)
         results.push({
           originalPath: filePath,
-          error: error.message
+          error: error instanceof Error ? error.message : String(error)
         })
       }
     }

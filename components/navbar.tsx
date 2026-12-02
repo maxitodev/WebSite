@@ -1,415 +1,266 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
+import { usePathname } from "next/navigation"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ScrollToPlugin } from "gsap/ScrollToPlugin"
-
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin)
+import { SITE_INFO } from "@/lib/site-data"
+import { useLanguage } from "@/lib/language-context"
+import { getCopy } from "@/lib/translations"
+import {
+  BrandArrowIcon,
+  BrandCloseIcon,
+  BrandGlobeIcon,
+  BrandMenuIcon,
+} from "@/components/brand-icons"
 
 export function Navbar() {
-  const navRef = useRef<HTMLElement>(null)
-  const logoRef = useRef<HTMLDivElement>(null)
-  const navItemsRef = useRef<HTMLDivElement>(null)
-  const ctaRef = useRef<HTMLDivElement>(null)
-  const activeIndicatorRef = useRef<HTMLDivElement>(null)
-  const backgroundRef = useRef<HTMLDivElement>(null)
-  
-  const [activeSection, setActiveSection] = useState("inicio")
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const pathname = usePathname()
+  const isHome = pathname === "/"
+  const { lang, setLang } = useLanguage()
+  const t = getCopy(lang).nav
 
-  const navItems = [
-    { label: "Inicio", href: "#inicio" },
-    { label: "Sobre Mí", href: "#sobre-mi" },
-    { label: "Servicios", href: "#servicios" },
-    { label: "Habilidades", href: "#habilidades" },
-    { label: "Proyectos", href: "#proyectos" },
-    { label: "Contacto", href: "#contacto" },
+  const navLinks = [
+    { label: t.projects, href: "#proyectos", id: "proyectos" },
+    { label: t.services, href: "#servicios", id: "servicios" },
+    { label: t.process, href: "#proceso", id: "proceso" },
+    { label: t.reviews, href: "#resenas", id: "resenas" },
+    { label: t.stack, href: "#stack", id: "stack" },
   ]
 
-  const updateActiveSection = (sectionId: string) => {
-    setActiveSection(sectionId)
-    
-    // Animate active indicator
-    const navItem = document.querySelector(`[data-nav-item="${sectionId}"]`)
-    if (navItem && activeIndicatorRef.current) {
-      const rect = navItem.getBoundingClientRect()
-      const navRect = navItemsRef.current?.getBoundingClientRect()
-      
-      if (navRect) {
-        const left = rect.left - navRect.left
-        const width = rect.width
-        
-        gsap.to(activeIndicatorRef.current, {
-          x: left,
-          width: width,
-          duration: 0.6,
-          ease: "power3.out"
-        })
-      }
-    }
-  }
-
-  // Manual section detection based on scroll position
-  const detectActiveSection = () => {
-    const sections = ["inicio", "sobre-mi", "servicios", "habilidades", "proyectos", "contacto"]
-    const scrollPosition = window.scrollY
-    const windowHeight = window.innerHeight
-    const viewportCenter = scrollPosition + windowHeight / 2
-
-    for (let i = 0; i < sections.length; i++) {
-      const sectionId = sections[i]
-      const element = document.getElementById(sectionId)
-      
-      if (element) {
-        const rect = element.getBoundingClientRect()
-        const elementTop = scrollPosition + rect.top
-        const elementBottom = elementTop + rect.height
-        
-        // Special handling for sticky sections (sobre-mi and servicios)
-        if (sectionId === "sobre-mi" || sectionId === "servicios") {
-          // Check if the element is visible in the viewport
-          const isVisible = rect.top < windowHeight && rect.bottom > 0
-          if (isVisible && viewportCenter >= elementTop && viewportCenter <= elementBottom) {
-            if (activeSection !== sectionId) {
-              updateActiveSection(sectionId)
-            }
-            return
-          }
-        } else {
-          // Standard detection for other sections
-          if (viewportCenter >= elementTop && viewportCenter <= elementBottom) {
-            if (activeSection !== sectionId) {
-              updateActiveSection(sectionId)
-            }
-            return
-          }
-        }
-      }
-    }
-  }
+  const [scrolled, setScrolled] = useState(false)
+  const [activeId, setActiveId] = useState<string>("")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const mobileDrawerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const nav = navRef.current
-    const logo = logoRef.current
-    const navItems = navItemsRef.current
-    const cta = ctaRef.current
-    const background = backgroundRef.current
-
-    if (!nav || !logo || !navItems || !cta || !background) return
-
-    // Initial animation
-    const tl = gsap.timeline()
-    
-    tl.set([logo, navItems, cta], { y: -100, opacity: 0 })
-      .set(background, { scaleY: 0, transformOrigin: "top" })
-      .to(background, { scaleY: 1, duration: 0.8, ease: "power3.out" })
-      .to([logo, navItems, cta], { 
-        y: 0, 
-        opacity: 1, 
-        duration: 0.6, 
-        stagger: 0.1, 
-        ease: "back.out(1.7)" 
-      }, "-=0.4")
-
-    // Scroll-based animations
-    const scrollTrigger = ScrollTrigger.create({
-      trigger: document.body,
-      start: "top top",
-      end: "100px top",
-      scrub: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const progress = self.progress
-        gsap.set(background, {
-          backgroundColor: `rgba(0, 0, 0, ${0.8 + progress * 0.15})`,
-          backdropFilter: `blur(${8 + progress * 12}px) saturate(${150 + progress * 30}%)`,
-          borderBottomColor: `rgba(255, 255, 255, ${0.1 + progress * 0.15})`,
-        })
-      }
-    })
-
-    // Section detection with ScrollSmoother compatibility
-    const sections = ["inicio", "sobre-mi", "servicios", "habilidades", "proyectos", "contacto"]
-    const sectionTriggers: ScrollTrigger[] = []
-    
-    // Wait for ScrollSmoother to initialize before creating triggers
-    const initSectionTriggers = () => {
-      sections.forEach((sectionId) => {
-        const element = document.getElementById(sectionId)
-        if (element) {
-          const trigger = ScrollTrigger.create({
-            trigger: element,
-            start: "top 60%",
-            end: "bottom 40%",
-            invalidateOnRefresh: true,
-            onEnter: () => {
-              updateActiveSection(sectionId)
-            },
-            onEnterBack: () => {
-              updateActiveSection(sectionId)
-            },
-          })
-          sectionTriggers.push(trigger)
+    const ids = ["proyectos", "servicios", "proceso", "resenas", "stack"]
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24)
+      if (!isHome) return
+      const offset = window.scrollY + window.innerHeight * 0.35
+      let current = ""
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.offsetTop <= offset) {
+          current = id
         }
-      })
-    }
-
-    // Refresh ScrollTrigger after ScrollSmoother initialization
-    const refreshTimeout = setTimeout(() => {
-      initSectionTriggers()
-      ScrollTrigger.refresh()
-      
-      // Additional refresh after a short delay for dynamic content
-      setTimeout(() => {
-        ScrollTrigger.refresh()
-      }, 1000)
-    }, 500) // Increased delay for ScrollSmoother initialization
-
-    // Manual scroll listener as backup
-    const handleScroll = () => {
-      detectActiveSection()
-    }
-
-    // Add scroll listener with throttling
-    let scrollTimeout: NodeJS.Timeout
-    const throttledScroll = () => {
-      if (scrollTimeout) clearTimeout(scrollTimeout)
-      scrollTimeout = setTimeout(handleScroll, 100)
-    }
-
-    window.addEventListener('scroll', throttledScroll, { passive: true })
-
-    return () => {
-      clearTimeout(refreshTimeout)
-      if (scrollTimeout) clearTimeout(scrollTimeout)
-      window.removeEventListener('scroll', throttledScroll)
-      scrollTrigger.kill()
-      sectionTriggers.forEach(trigger => trigger.kill())
-    }
-  }, [])
-
-  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault()
-
-    if (href.startsWith("#")) {
-      const targetId = href.substring(1)
-      const targetElement = document.getElementById(targetId)
-
-      if (targetElement) {
-        gsap.to(window, {
-          duration: 1.2,
-          scrollTo: {
-            y: targetElement,
-            offsetY: 80
-          },
-          ease: "power2.inOut"
-        })
       }
+      const contactoEl = document.getElementById("contacto")
+      if (contactoEl && contactoEl.offsetTop <= offset) {
+        current = "contacto"
+      }
+      setActiveId(current)
     }
-  }
 
-  const handleNavItemHover = (e: React.MouseEvent<HTMLAnchorElement>, isEntering: boolean) => {
-    const item = e.currentTarget
-    
-    if (isEntering) {
-      gsap.to(item, {
-        y: -3,
-        scale: 1.05,
-        duration: 0.3,
-        ease: "power2.out"
-      })
-      
-      gsap.to(item.querySelector('.nav-text'), {
-        color: "#ffffff",
-        textShadow: "0 0 20px rgba(255, 255, 255, 0.3)",
-        duration: 0.3
-      })
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [isHome])
+
+  useEffect(() => {
+    if (!mobileDrawerRef.current) return
+    if (menuOpen) {
+      document.body.style.overflow = "hidden"
+      gsap.fromTo(
+        mobileDrawerRef.current.querySelectorAll("[data-mobile-item]"),
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.05,
+          ease: "power3.out",
+        }
+      )
     } else {
-      gsap.to(item, {
-        y: 0,
-        scale: 1,
-        duration: 0.3,
-        ease: "power2.out"
-      })
-      
-      const isActive = item.getAttribute('data-nav-item') === activeSection
-      gsap.to(item.querySelector('.nav-text'), {
-        color: isActive ? "#ffffff" : "#a1a1aa",
-        textShadow: isActive ? "0 0 10px rgba(0, 212, 255, 0.3)" : "none",
-        duration: 0.3
-      })
+      document.body.style.overflow = ""
     }
-  }
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [menuOpen])
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen)
-    
-    // Mobile menu animation logic here
-    // Implementation depends on mobile menu design
-  }
+  const resolveHref = (hashHref: string) => (isHome ? hashHref : `/${hashHref}`)
 
   return (
-    <nav ref={navRef} className="fixed top-0 left-0 right-0 z-50 w-full">
-      {/* Background */}
-      <div 
-        ref={backgroundRef}
-        className="absolute inset-0 border-b border-white/10 shadow-2xl"
-        style={{
-          backgroundColor: "rgba(0, 0, 0, 0.8)",
-          backdropFilter: "blur(8px) saturate(150%)",
-        }}
-      >
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-transparent to-purple-500/5" />
-        
-        {/* Top glow line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-      </div>
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6">
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-2 transition-all duration-300 sm:px-5 ${
+            scrolled
+              ? "border border-white/12 bg-void/85 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              : "border border-white/5 bg-void/45 backdrop-blur-md"
+          }`}
+        >
+          {/* Brand Logo */}
+          <Link
+            href="/"
+            className="group inline-flex h-9 items-center gap-2.5 focus-visible:rounded-lg"
+            aria-label="MaxitoDev"
+          >
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-crimson/50 bg-void shadow-[0_0_18px_rgba(225,29,46,0.22)]">
+              <Image
+                src="/icon.webp"
+                alt="Logo de MaxitoDev"
+                width={36}
+                height={36}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                priority
+              />
+            </span>
+            <span className="font-display text-lg font-bold leading-none tracking-tight text-white translate-y-[1px]">
+              Maxito<span className="text-crimson-bright">Dev</span>
+            </span>
+          </Link>
 
-      {/* Content */}
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div ref={logoRef}>
-            <Link href="#inicio" onClick={(e) => handleSmoothScroll(e, "#inicio")}>
-              <div className="flex items-center cursor-pointer group">
-                <span className="text-2xl font-black tracking-tight text-white relative">
-                  Maxito
-                  <span className="text-cyan-400">Dev</span>
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          {/* Navigation Items */}
-          <div ref={navItemsRef} className="hidden md:flex items-center space-x-1 relative">
-            {/* Active indicator background */}
-            <div 
-              ref={activeIndicatorRef}
-              className="absolute top-1/2 -translate-y-1/2 h-10 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-xl border border-cyan-400/30"
-              style={{
-                width: 0,
-                boxShadow: "0 0 20px rgba(0, 212, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)"
-              }}
-            />
-            
-            {navItems.map((item) => {
-              const sectionId = item.href.substring(1)
-              const isActive = activeSection === sectionId
-
+          {/* Desktop Navigation */}
+          <nav
+            aria-label={lang === "en" ? "Main navigation" : "Navegación principal"}
+            className="hidden items-center gap-1 md:flex"
+          >
+            {navLinks.map((item) => {
+              const isActive = isHome && activeId === item.id
               return (
-                <Link 
-                  key={item.label} 
-                  href={item.href} 
-                  onClick={(e) => handleSmoothScroll(e, item.href)}
-                  data-nav-item={sectionId}
-                  onMouseEnter={(e) => handleNavItemHover(e, true)}
-                  onMouseLeave={(e) => handleNavItemHover(e, false)}
-                  className="relative px-6 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer rounded-xl z-10"
+                <Link
+                  key={item.id}
+                  href={resolveHref(item.href)}
+                  className={`rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                    isActive
+                      ? "bg-crimson/15 text-crimson-bright"
+                      : "text-titanium-muted hover:bg-white/5 hover:text-white"
+                  }`}
                 >
-                  <span 
-                    className={`nav-text transition-all duration-300 ${
-                      isActive 
-                        ? "text-white font-semibold" 
-                        : "text-zinc-400"
-                    }`}
-                    style={{
-                      textShadow: isActive ? "0 0 10px rgba(0, 212, 255, 0.3)" : "none"
-                    }}
-                  >
-                    {item.label}
-                  </span>
+                  {item.label}
                 </Link>
               )
             })}
-          </div>
+            <Link
+              href="/cv"
+              className={`rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                pathname === "/cv"
+                  ? "bg-crimson/15 text-crimson-bright"
+                  : "text-titanium-muted hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              {t.cv}
+            </Link>
+          </nav>
 
-          {/* Right Side - Status & CTA */}
-          <div ref={ctaRef} className="flex items-center space-x-4">
-            {/* Status Indicator */}
-            <div className="hidden sm:flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-emerald-500/10 to-green-500/10 border border-emerald-400/30 rounded-full backdrop-blur-sm">
-              <div 
-                className="w-2 h-2 bg-emerald-400 rounded-full"
-                style={{
-                  boxShadow: "0 0 8px rgba(16, 185, 129, 0.8)"
-                }}
-              />
-              <span className="text-xs text-emerald-400 font-medium">Disponible</span>
+          {/* Actions: International ES/EN Switcher + CTA */}
+          <div className="flex items-center gap-2">
+            <div
+              role="group"
+              aria-label={lang === "en" ? "Language selector" : "Selector de idioma"}
+              className="inline-flex h-9 items-center rounded-xl border border-white/12 bg-carbon-elevated p-0.5 text-xs font-bold"
+            >
+              <span className="hidden pl-2 pr-1 text-titanium-muted sm:inline-flex">
+                <BrandGlobeIcon className="h-3.5 w-3.5" />
+              </span>
+              <button
+                type="button"
+                onClick={() => setLang("es")}
+                aria-pressed={lang === "es"}
+                className={`inline-flex h-full items-center justify-center rounded-[10px] px-2.5 leading-none transition-colors ${
+                  lang === "es"
+                    ? "bg-crimson text-white"
+                    : "text-titanium-muted hover:text-white"
+                }`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang("en")}
+                aria-pressed={lang === "en"}
+                className={`inline-flex h-full items-center justify-center rounded-[10px] px-2.5 leading-none transition-colors ${
+                  lang === "en"
+                    ? "bg-crimson text-white"
+                    : "text-titanium-muted hover:text-white"
+                }`}
+              >
+                EN
+              </button>
             </div>
 
-            {/* CTA Button */}
-            <Link href="#contacto" onClick={(e) => handleSmoothScroll(e, "#contacto")}>
-              <button 
-                className="px-6 py-2.5 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 border border-cyan-400/30 hover:border-cyan-400/50 rounded-xl text-white text-sm font-medium transition-all duration-300 backdrop-blur-sm relative overflow-hidden group"
-                style={{
-                  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)"
-                }}
-                onMouseEnter={(e) => {
-                  gsap.to(e.currentTarget, {
-                    scale: 1.05,
-                    y: -2,
-                    duration: 0.3,
-                    ease: "power2.out"
-                  })
-                }}
-                onMouseLeave={(e) => {
-                  gsap.to(e.currentTarget, {
-                    scale: 1,
-                    y: 0,
-                    duration: 0.3,
-                    ease: "power2.out"
-                  })
-                }}
-              >
-                <span className="relative z-10">Contactar</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/0 to-blue-400/0 group-hover:from-cyan-400/20 group-hover:to-blue-400/20 transition-all duration-300" />
-              </button>
+            <Link
+              href={resolveHref("#contacto")}
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-crimson px-4 text-sm font-semibold leading-none text-white shadow-[0_0_24px_rgba(225,29,46,0.35)] transition-all duration-200 hover:bg-crimson-hover sm:inline-flex"
+            >
+              {t.cta}
+              <BrandArrowIcon className="h-4 w-4 shrink-0" />
             </Link>
 
-            {/* Mobile Menu Button */}
             <button
-              onClick={toggleMobileMenu}
-              className="md:hidden p-2 text-zinc-400 hover:text-white transition-colors duration-200 relative"
-              aria-label={isMobileMenuOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-menu"
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-carbon text-white transition-colors hover:border-crimson/60 md:hidden"
             >
-              <div className="w-6 h-6 flex flex-col justify-center items-center">
-                <span className={`block w-6 h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? 'rotate-45 translate-y-1' : '-translate-y-1'}`} />
-                <span className={`block w-6 h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'}`} />
-                <span className={`block w-6 h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? '-rotate-45 -translate-y-1' : 'translate-y-1'}`} />
-              </div>
+              {menuOpen ? (
+                <BrandCloseIcon className="h-5 w-5" />
+              ) : (
+                <BrandMenuIcon className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div 
-          id="mobile-menu"
-          className="md:hidden absolute top-full left-0 right-0 bg-black/95 backdrop-blur-xl border-b border-white/10"
+      {/* Mobile Drawer */}
+      {menuOpen && (
+        <div
+          ref={mobileDrawerRef}
+          className="fixed inset-0 z-40 flex flex-col justify-between bg-void px-6 pb-10 pt-24 text-white md:hidden"
         >
-          <div className="px-6 py-4 space-y-2">
-            {navItems.map((item) => (
-              <Link 
-                key={item.label} 
-                href={item.href} 
-                onClick={(e) => {
-                  handleSmoothScroll(e, item.href)
-                  setIsMobileMenuOpen(false)
-                }}
-                className="block px-4 py-3 text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-200"
+          <nav className="flex flex-col gap-2" aria-label="Menú móvil">
+            {navLinks.map((item) => (
+              <Link
+                key={item.id}
+                data-mobile-item
+                href={resolveHref(item.href)}
+                onClick={() => setMenuOpen(false)}
+                className="border-b border-white/10 py-3 font-display text-3xl font-semibold tracking-tight text-white/90 transition-colors hover:text-crimson-bright"
               >
                 {item.label}
               </Link>
             ))}
+            <Link
+              data-mobile-item
+              href="/skills"
+              onClick={() => setMenuOpen(false)}
+              className="border-b border-white/10 py-3 font-display text-3xl font-semibold tracking-tight text-white/90 transition-colors hover:text-crimson-bright"
+            >
+              {t.detailedStack}
+            </Link>
+            <Link
+              data-mobile-item
+              href="/cv"
+              onClick={() => setMenuOpen(false)}
+              className="border-b border-white/10 py-3 font-display text-3xl font-semibold tracking-tight text-white/90 transition-colors hover:text-crimson-bright"
+            >
+              {t.cv}
+            </Link>
+          </nav>
+
+          <div data-mobile-item className="space-y-4">
+            <a
+              href={SITE_INFO.links.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-crimson px-6 py-4 text-base font-semibold text-white"
+            >
+              {t.whatsappMobile}
+              <BrandArrowIcon className="h-4 w-4" />
+            </a>
+            <p className="text-center text-xs text-titanium-muted">
+              {SITE_INFO.email} · {t.remoteFooter}
+            </p>
           </div>
         </div>
       )}
-    </nav>
+    </>
   )
 }
-

@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --radius: 0.5rem;
+    --background: 240 16% 3.5%;
+    --foreground: 220 20% 96%;
+    --card: 228 18% 9%;
+    --card-foreground: 220 20% 96%;
+    --popover: 228 18% 9%;
+    --popover-foreground: 220 20% 96%;
+    --primary: 355 77% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 15% 14%;
+    --secondary-foreground: 220 20% 96%;
+    --muted: 228 15% 14%;
+    --muted-foreground: 224 14% 67%;
+    --accent: 355 77% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 227 17% 18%;
+    --input: 227 17% 18%;
+    --ring: 355 77% 50%;
+    --radius: 0.75rem;
   }
 
   * {
@@ -32,28 +32,82 @@
 
   html {
     scroll-behavior: auto;
-    scrollbar-width: none;
     height: auto;
+    background-color: #07070A;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: #07070A;
+    color: #F5F6F8;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background: #000000;
+    overflow-x: clip;
   }
 
-  /* Hide scrollbars */
-  ::-webkit-scrollbar {
-    display: none;
+  ::selection {
+    background-color: #E11D2E;
+    color: #FFFFFF;
   }
 
-  /* Focus styles for accessibility */
   *:focus-visible {
-    outline: 2px solid #00d4ff;
-    outline-offset: 2px;
+    outline: 2px solid #FF3B4E;
+    outline-offset: 3px;
   }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Visible, tactile crimson scrollbar inside interactive project previews */
+.project-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #E11D2E #13151B;
+  overscroll-behavior: contain;
+}
+
+.project-scroll::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.project-scroll::-webkit-scrollbar-track {
+  background: #13151B;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.project-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #FF3B4E 0%, #B91322 100%);
+  border-radius: 9999px;
+  border: 2px solid #13151B;
+}
+
+.project-scroll::-webkit-scrollbar-thumb:hover {
+  background: #FF3B4E;
+}
+
+/* Subtle tech grid texture */
+.bg-carbon-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* Reduced motion support */
@@ -66,22 +120,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Critical utility classes */
-@layer components {
-  .glass {
-    background: rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-  }
-}
-
-/* Lenis smooth scroll - critical for above-the-fold */
-html.lenis {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto;
 }

@@ -1,203 +1,241 @@
-import { ArrowRight, Mail, MessageCircle, Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+"use client"
+
+import { useState } from "react"
 import Image from "next/image"
-import { motion } from "framer-motion"
+import { SITE_INFO } from "@/lib/site-data"
+import { useLanguage } from "@/lib/language-context"
+import { getCopy } from "@/lib/translations"
+import { SpotlightCard } from "@/components/interactive-primitives"
+import {
+  BrandAiCoreIcon,
+  BrandArrowIcon,
+  BrandCorporateIcon,
+  BrandMailIcon,
+  BrandMobileIcon,
+  BrandRescueIcon,
+  BrandWebSaasIcon,
+} from "@/components/brand-icons"
+import { OfficialLogo } from "@/components/tech-icons"
+import { BlurText } from "@/components/reactbits/text-effects"
+import { Magnet, StarBorder } from "@/components/reactbits/magnet"
+import { ElectricBorder } from "@/components/reactbits/electric-border"
+import { SquaresGrid } from "@/components/reactbits/squares-grid"
+
+const TYPE_ICONS = [
+  BrandWebSaasIcon,
+  BrandAiCoreIcon,
+  BrandMobileIcon,
+  BrandCorporateIcon,
+  BrandRescueIcon,
+]
 
 export function CTASection() {
-  const contactMethods = [
-    {
-      icon: <Mail className="w-6 h-6" />,
-      title: "Email",
-      description: "Respuesta en 24 horas",
-      action: "Enviar Email",
-      gradient: "from-blue-500 to-cyan-500",
-      bgGradient: "from-blue-500/10 to-cyan-500/10",
-    },
-    {
-      icon: <MessageCircle className="w-6 h-6" />,
-      title: "WhatsApp",
-      description: "Respuesta inmediata",
-      action: "Chatear Ahora",
-      gradient: "from-green-500 to-emerald-500",
-      bgGradient: "from-green-500/10 to-emerald-500/10",
-    },
-  ]
+  const { lang } = useLanguage()
+  const t = getCopy(lang).contact
+
+  const [typeIdx, setTypeIdx] = useState(0)
+  const [timelineIdx, setTimelineIdx] = useState(0)
+  const [notes, setNotes] = useState("")
+
+  const selectedType = t.projectTypes[typeIdx] ?? t.projectTypes[0]
+  const selectedTimeline = t.timelines[timelineIdx] ?? t.timelines[0]
+  const message = t.buildMsg(selectedType, selectedTimeline, notes)
+
+  const whatsappHref = `https://wa.me/${SITE_INFO.whatsappNumber}?text=${encodeURIComponent(
+    message
+  )}`
+
+  const mailtoHref = `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(
+    t.mailSubject(selectedType)
+  )}&body=${encodeURIComponent(message)}`
 
   return (
-    <section id="contacto" className="min-h-[80vh] py-12 md:py-20 relative overflow-hidden">
-      {/* Background Image */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-black/75 z-10" />
-        <Image
-          src="/images/jobsection.jpg"
-          alt="Contact Background"
-          fill
-          className="object-cover object-center"
-          style={{
-            filter: "brightness(1) contrast(1.3) saturate(1.2)",
-          }}
-        />
-      </div>
+    <section
+      id="contacto"
+      className="relative scroll-mt-20 overflow-hidden border-t border-white/10 bg-carbon py-8 sm:py-11"
+    >
+      {/* Interactive React Bits Squares Grid Backdrop */}
+      <SquaresGrid squareSize={48} speed={0.22} />
 
-      {/* Geometric Pattern Overlay */}
-      <div className="absolute inset-0 z-20 opacity-30">
-        <div className="absolute top-10 left-10 w-20 h-20 border-2 border-blue-400/50 rounded-lg rotate-12"></div>
-        <div className="absolute top-20 right-20 w-16 h-16 border-2 border-green-400/50 rounded-full"></div>
-        <div className="absolute bottom-32 left-20 w-12 h-12 bg-purple-400/20 rounded-lg rotate-45"></div>
-        <div className="absolute bottom-20 right-32 w-14 h-14 bg-yellow-400/20 rounded-full"></div>
-        <div className="absolute top-1/2 left-1/4 w-8 h-8 bg-cyan-400/30 rounded-lg"></div>
-        <div className="absolute top-1/3 right-1/3 w-10 h-10 border-2 border-pink-400/50 rounded-lg rotate-45"></div>
-      </div>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <ElectricBorder radiusClass="rounded-3xl" speed="9s">
+          <SpotlightCard className="rounded-3xl bg-carbon-elevated p-6 sm:p-8 lg:p-10">
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Left Direct Contact */}
+              <div className="flex flex-col justify-between lg:col-span-5">
+                <div>
+                  <div className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-void/70 p-2 pr-4">
+                    <span className="relative h-11 w-11 overflow-hidden rounded-xl border border-crimson/50 bg-crimson">
+                      <Image
+                        src="/brand/max-avatar-red.webp"
+                        alt="Max Uriel Sánchez Díaz"
+                        fill
+                        sizes="44px"
+                        className="object-cover object-top"
+                      />
+                    </span>
+                    <div className="text-xs">
+                      <p className="font-display text-sm font-bold text-white">
+                        Max Sánchez · MaxitoDev
+                      </p>
+                      <p className="inline-flex items-center gap-1.5 text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {t.sameDay}
+                      </p>
+                    </div>
+                  </div>
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-30">
-        {/* Section Header */}
-        <motion.div 
-          className="text-center mb-12 md:mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          viewport={{ once: true }}
-        >
-          <motion.div 
-            className="inline-flex items-center gap-2 bg-black/60 backdrop-blur-md border border-yellow-400/50 rounded-full px-4 py-2 md:px-6 md:py-3 mb-6 md:mb-8 shadow-xl"
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-            viewport={{ once: true }}
-          >
-            <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-yellow-400" />
-            <span className="text-xs md:text-sm text-white font-medium">¡Hablemos!</span>
-          </motion.div>
+                  <BlurText
+                    key={`cta-h-${lang}`}
+                    text={t.heading}
+                    className="mt-5 font-display text-3xl font-bold leading-[1.06] tracking-tight text-white sm:text-4xl"
+                  />
+                  <p className="mt-3 text-sm leading-relaxed text-titanium-muted sm:text-base">
+                    {t.subtitle}
+                  </p>
+                </div>
 
-          <motion.h2 
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black mb-2 md:mb-4 text-white text-center leading-tight"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-            viewport={{ once: true }}
-          >
-            TRABAJEMOS
-          </motion.h2>
-
-          <motion.div 
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black mb-6 md:mb-8 text-center text-gray-400 leading-tight"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-            viewport={{ once: true }}
-          >
-            JUNTOS
-          </motion.div>
-
-          <motion.p 
-            className="text-base md:text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto font-light mb-8 md:mb-12 px-4"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-            viewport={{ once: true }}
-          >
-            ¿Tienes un proyecto en mente? Hagamos realidad tu visión digital con tecnologías modernas y soluciones
-            innovadoras
-          </motion.p>
-        </motion.div>
-
-        {/* Contact Methods */}
-        <motion.div 
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-12 md:mb-16 max-w-2xl mx-auto"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
-          viewport={{ once: true }}
-        >
-          {contactMethods.map((method, index) => (
-            <motion.div 
-              key={method.title} 
-              className="group"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 + index * 0.1, ease: "easeOut" }}
-              viewport={{ once: true }}
-              whileHover={{ y: -5 }}
-            >
-              <Card className="bg-black/50 backdrop-blur-md border-2 border-white/20 hover:border-white/40 transition-all duration-300 h-full shadow-xl hover:shadow-2xl hover:-translate-y-1">
-                <CardContent className="p-6 md:p-8 text-center">
-                  <motion.div 
-                    className={`inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-r ${method.gradient} mb-4 md:mb-6 shadow-lg`}
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="text-white text-sm md:text-base">{method.icon}</div>
-                  </motion.div>
-
-                  <h3 className="text-lg md:text-xl font-bold text-white mb-2">{method.title}</h3>
-                  <p className="text-gray-300 mb-4 md:mb-6 font-light text-sm md:text-base">{method.description}</p>
-
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Button 
-                      className={`w-full bg-gradient-to-r ${method.gradient} hover:opacity-90 text-white border-0 shadow-lg transition-all duration-200 hover:scale-105`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (method.title === "Email") {
-                          window.open("mailto:contacto@maxitodev.com", "_blank");
-                        } else if (method.title === "WhatsApp") {
-                          window.open("https://wa.me/5215560606915?text=Hola%20MaxitoDev%2C%20me%20interesa%20trabajar%20contigo%20en%20un%20proyecto.%20%C2%BFPodr%C3%ADamos%20conversar%3F", "_blank");
-                        }
-                      }}
+                <div className="mt-8 space-y-3 border-t border-white/10 pt-5 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-titanium-muted">
+                      <BrandMailIcon className="h-4 w-4 shrink-0 text-crimson-bright" />
+                      {t.emailLabel}
+                    </span>
+                    <a
+                      href={`mailto:${SITE_INFO.email}`}
+                      className="font-semibold text-white transition-colors hover:text-crimson-bright"
                     >
-                      {method.action}
-                    </Button>
-                  </motion.div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </motion.div>
+                      {SITE_INFO.email}
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-titanium-muted">
+                      <OfficialLogo iconKey="whatsapp" className="h-4 w-4" />
+                      WhatsApp
+                    </span>
+                    <a
+                      href={SITE_INFO.links.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-white transition-colors hover:text-crimson-bright"
+                    >
+                      {SITE_INFO.phoneDisplay}
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-titanium-muted">
+                      <OfficialLogo iconKey="fiverr" className="h-4 w-4" />
+                      Fiverr (5.0★)
+                    </span>
+                    <a
+                      href={SITE_INFO.links.fiverr}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-white transition-colors hover:text-crimson-bright"
+                    >
+                      fiverr.com/maxitodev
+                    </a>
+                  </div>
+                </div>
+              </div>
 
-        {/* Main CTA Buttons removed as requested */}
+              {/* Right Interactive Brief Builder */}
+              <div className="rounded-2xl border border-white/10 bg-void/80 p-5 sm:p-7 lg:col-span-7">
+                <div>
+                  <p className="text-sm font-semibold text-white">{t.step1}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {t.projectTypes.map((label, idx) => {
+                      const Icon = TYPE_ICONS[idx] ?? BrandWebSaasIcon
+                      const selected = typeIdx === idx
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => setTypeIdx(idx)}
+                          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                            selected
+                              ? "bg-crimson text-white shadow-[0_0_18px_rgba(225,29,46,0.3)]"
+                              : "border border-white/10 bg-carbon-elevated text-titanium-muted hover:border-white/25 hover:text-white"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          {label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
 
-        {/* Additional Info */}
-        <motion.div 
-          className="text-center mt-12 md:mt-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.1, ease: "easeOut" }}
-          viewport={{ once: true }}
-        >
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-8 text-gray-400 text-sm md:text-base">
-            <motion.div 
-              className="flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.2 }}
-            >
-              <motion.div 
-                className="w-2 h-2 bg-green-400 rounded-full"
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              ></motion.div>
-              <span>Disponible para proyectos</span>
-            </motion.div>
-            <motion.div 
-              className="flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Mail className="w-3 h-3 md:w-4 md:h-4" />
-              <span>Respuesta en 24h</span>
-            </motion.div>
-            <motion.div 
-              className="flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.2 }}
-            >
-              <MessageCircle className="w-3 h-3 md:w-4 md:h-4" />
-              <span>Consulta gratuita</span>
-            </motion.div>
-          </div>
-        </motion.div>
+                <div className="mt-5">
+                  <p className="text-sm font-semibold text-white">{t.step2}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {t.timelines.map((item, idx) => {
+                      const selected = timelineIdx === idx
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setTimelineIdx(idx)}
+                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                            selected
+                              ? "bg-white text-void"
+                              : "border border-white/10 bg-carbon-elevated text-titanium-muted hover:border-white/25 hover:text-white"
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <label
+                    htmlFor="brief-notes"
+                    className="block text-sm font-semibold text-white"
+                  >
+                    {t.step3}
+                  </label>
+                  <textarea
+                    id="brief-notes"
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder={t.placeholder}
+                    className="mt-2 w-full rounded-xl border border-white/12 bg-carbon-elevated px-4 py-3 text-sm text-white placeholder:text-titanium-subtle focus:border-crimson focus:outline-none"
+                  />
+                </div>
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Magnet strength={0.18} className="flex-1">
+                    <StarBorder className="w-full">
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-[calc(1rem-2px)] bg-crimson px-6 text-sm font-semibold leading-none text-white transition-colors hover:bg-crimson-hover"
+                      >
+                        <OfficialLogo
+                          iconKey="whatsapp"
+                          className="h-4 w-4 shrink-0 brightness-0 invert"
+                        />
+                        {t.waBtn}
+                        <BrandArrowIcon className="h-4 w-4 shrink-0" />
+                      </a>
+                    </StarBorder>
+                  </Magnet>
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/15 bg-white/5 px-6 text-sm font-semibold leading-none text-white transition-colors hover:border-crimson/60 hover:bg-crimson/10"
+                  >
+                    <BrandMailIcon className="h-4 w-4 shrink-0" />
+                    {t.mailBtn}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </SpotlightCard>
+        </ElectricBorder>
       </div>
     </section>
   )

@@ -1,364 +1,114 @@
-"use client"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { Navbar } from "@/components/navbar"
+import { Footer } from "@/components/footer"
+import { TechBadgeIcon } from "@/components/tech-icons"
+import { SpotlightCard } from "@/components/interactive-primitives"
+import { BrandArrowIcon, BrandChevronLeftIcon } from "@/components/brand-icons"
+import { SITE_INFO, STACK_CATEGORIES } from "@/lib/site-data"
 
-import { ArrowLeft, Code, ExternalLink, Zap, Server, Database, Cloud, Bot } from "lucide-react"
-import { useRouter } from 'next/navigation'
-import Image from "next/image"
+export const metadata: Metadata = {
+  title: "Stack Tecnológico y Especialidades",
+  description:
+    "Tecnologías y arquitectura que usa MaxitoDev en producción: Next.js, React, React Native, Expo, TypeScript, Supabase, PostgreSQL, FastAPI, OpenAI, RAG, n8n, WhatsApp API y Stripe.",
+  alternates: {
+    canonical: `${SITE_INFO.url}/skills`,
+  },
+}
 
 export default function SkillsPage() {
-  const router = useRouter()
-
-  const skillCategories = [
-    {
-      title: "Frontend",
-      icon: Code,
-      description: "Creo interfaces modernas y responsivas",
-      skills: [
-        { 
-          name: "React", 
-          icon: "/icons/react.png", 
-          color: "#61DAFB",
-          description: "Desarrollo componentes reutilizables y aplicaciones SPA interactivas"
-        },
-        { 
-          name: "Next.js", 
-          icon: "/icons/nextjs.png", 
-          color: "#000000",
-          description: "Aplicaciones full-stack con SSR, SSG y optimización automática"
-        },
-        { 
-          name: "TypeScript", 
-          icon: "/icons/typescript.png", 
-          color: "#3178C6",
-          description: "Código más robusto y mantenible con tipado estático"
-        },
-        { 
-          name: "JavaScript", 
-          icon: "/icons/javascript.png", 
-          color: "#F7DF1E",
-          description: "Lógica dinámica, DOM manipulation y programación asíncrona"
-        },
-        { 
-          name: "Tailwind CSS", 
-          icon: "/icons/tailwind.png", 
-          color: "#06B6D4",
-          description: "Diseños rápidos y consistentes con utility-first CSS"
-        },
-      ],
-    },
-    {
-      title: "Backend",
-      icon: Server,
-      description: "Construyo APIs robustas y escalables",
-      skills: [
-        { 
-          name: "Node.js", 
-          icon: "/icons/nodejs.png", 
-          color: "#339933",
-          description: "Servidores de alto rendimiento y aplicaciones en tiempo real"
-        },
-        { 
-          name: "Express", 
-          icon: "/icons/express.png", 
-          color: "#000000",
-          description: "APIs RESTful rápidas con middleware personalizado"
-        },
-        { 
-          name: "Python", 
-          icon: "/icons/python.png", 
-          color: "#3776AB",
-          description: "Scripts de automatización, APIs y procesamiento de datos"
-        },
-        { 
-          name: "MongoDB", 
-          icon: "/icons/mongodb.png", 
-          color: "#47A248",
-          description: "Bases de datos NoSQL flexibles para aplicaciones modernas"
-        },
-        { 
-          name: "SQL", 
-          icon: "/placeholder.svg?height=64&width=64&text=SQL", 
-          color: "#336791",
-          description: "Consultas complejas y diseño de bases de datos relacionales"
-        },
-      ],
-    },
-    {
-      title: "Tools & AI",
-      icon: Bot,
-      description: "Integro IA y herramientas modernas",
-      skills: [
-        { 
-          name: "OpenAI", 
-          icon: "/icons/openai.png", 
-          color: "#412991",
-          description: "Chatbots inteligentes y automatización con GPT-4"
-        },
-        { 
-          name: "Vite", 
-          icon: "/icons/vite.png", 
-          color: "#646CFF",
-          description: "Desarrollo ultrarrápido con HMR y builds optimizados"
-        },
-      ],
-    },
-  ]
-
-  const competencies = [
-    {
-      title: "Desarrollo Full-Stack",
-      description: "Experiencia completa en frontend y backend",
-      icon: Code,
-      color: "#61DAFB",
-      attributes: [
-        "Arquitectura de aplicaciones modernas",
-        "Integración seamless frontend-backend",
-        "Optimización de rendimiento",
-        "Código limpio y mantenible"
-      ]
-    },
-    {
-      title: "Gestión de Bases de Datos",
-      description: "Diseño y optimización de datos",
-      icon: Database,
-      color: "#47A248",
-      attributes: [
-        "Modelado de datos eficiente",
-        "Consultas SQL complejas",
-        "NoSQL para escalabilidad",
-        "Backup y recuperación"
-      ]
-    },
-    {
-      title: "DevOps & Deploy",
-      description: "Despliegue y administración de aplicaciones",
-      icon: Cloud,
-      color: "#FF9500",
-      attributes: [
-        "CI/CD automatizado",
-        "Configuración de servidores",
-        "Monitoreo y logs",
-        "Escalabilidad automática"
-      ]
-    },
-    {
-      title: "Integración de APIs",
-      description: "Conexión y consumo de servicios externos",
-      icon: Server,
-      color: "#339933",
-      attributes: [
-        "APIs RESTful robustas",
-        "Autenticación JWT/OAuth",
-        "Documentación clara",
-        "Rate limiting y seguridad"
-      ]
-    },
-    {
-      title: "Automatización & IA",
-      description: "Implementación de soluciones inteligentes",
-      icon: Bot,
-      color: "#412991",
-      attributes: [
-        "Chatbots conversacionales",
-        "Procesamiento de lenguaje natural",
-        "Scripts de automatización",
-        "Machine Learning básico"
-      ]
-    },
-    {
-      title: "UI/UX Development",
-      description: "Interfaces intuitivas y responsivas",
-      icon: Zap,
-      color: "#F7DF1E",
-      attributes: [
-        "Diseño responsive mobile-first",
-        "Animaciones y microinteracciones",
-        "Accesibilidad web (a11y)",
-        "Optimización de carga"
-      ]
-    }
-  ]
-
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
-      {/* Background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-black via-gray-900 to-black" />
-      
-      {/* Header */}
-      <header className="relative z-20 p-6">
-        <button
-          onClick={() => router.back()}
-          className="group flex items-center gap-3 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-green-400/50 hover:border-green-400 rounded-full px-6 py-3 transition-all duration-300"
-          style={{
-            boxShadow: "0 0 20px rgba(0, 255, 136, 0.3)",
-          }}
-        >
-          <ArrowLeft className="w-5 h-5 text-green-400 group-hover:-translate-x-1 transition-transform duration-300" />
-          <span className="text-white font-medium">Regresar</span>
-        </button>
-      </header>
-
-      {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-6 py-12">
-        {/* Title Section */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-black/50 backdrop-blur-md border border-green-400/50 rounded-full px-6 py-3 mb-8"
-            style={{
-              boxShadow: "0 0 30px rgba(0, 255, 136, 0.4)",
-            }}
+    <>
+      <Navbar />
+      <main
+        id="contenido-principal"
+        className="bg-void pt-24 pb-16 sm:pt-32 sm:pb-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-titanium-muted transition-colors hover:text-crimson-bright"
           >
-            <Code className="w-5 h-5 text-green-400" />
-            <span className="text-white font-medium">Stack Tecnológico & Competencias</span>
+            <BrandChevronLeftIcon className="h-4 w-4" />
+            Volver al inicio
+          </Link>
+
+          <div className="mt-5 max-w-3xl">
+            <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl">
+              Tecnologías que aplico cada día en productos en producción.
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-titanium-muted sm:text-lg">
+              Selecciono herramientas probadas, rápidas y mantenibles para lanzar
+              apps web, apps móviles Android/iOS y automatizaciones con IA.
+            </p>
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-black mb-6 text-white leading-tight">
-            Skills & Competencias
-          </h1>
-          
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto font-light">
-            Desarrollador Full-Stack en formación | React · Node.js · Express · MongoDB · MySQL | JWT · OAuth · Stripe · PayPal · MercadoPago | Linux · GCP · VPS
-          </p>
+
+          <div className="mt-10 space-y-8">
+            {STACK_CATEGORIES.map((category) => (
+              <section
+                key={category.id}
+                className="rounded-3xl border border-white/10 bg-carbon-elevated p-6 sm:p-8"
+              >
+                <div className="max-w-2xl">
+                  <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                    {category.label}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-titanium-muted sm:text-base">
+                    {category.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {category.items.map((item) => (
+                    <SpotlightCard
+                      key={item.name}
+                      className="rounded-2xl border border-white/10 bg-void/70 p-4"
+                    >
+                      <div className="flex items-start gap-3">
+                        <TechBadgeIcon
+                          iconKey={item.iconKey}
+                          secondaryKey={item.secondaryIconKey}
+                          size="md"
+                        />
+                        <div>
+                          <h3 className="font-display text-base font-bold text-white">
+                            {item.name}
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-titanium-muted">
+                            {item.detail}
+                          </p>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl border border-crimson/35 bg-carbon-elevated p-6 sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                ¿Necesitas este stack en tu próximo proyecto?
+              </h2>
+              <p className="mt-1.5 text-sm text-titanium-muted">
+                Envíame los detalles por escrito y recibe una propuesta clara con
+                alcance y precio fijo.
+              </p>
+            </div>
+            <a
+              href={SITE_INFO.links.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-crimson px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-crimson-hover"
+            >
+              Cotizar por WhatsApp
+              <BrandArrowIcon className="h-4 w-4" />
+            </a>
+          </div>
         </div>
-
-        {/* Technologies Section */}
-        <section className="mb-20">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-12 text-center">
-            Tecnologías que Domino
-          </h2>
-          
-          <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-            {skillCategories.map((category, categoryIndex) => {
-              const IconComponent = category.icon
-              return (
-                <div
-                  key={category.title}
-                  className="bg-black/40 backdrop-blur-md border-2 border-white/20 hover:border-white/40 rounded-2xl p-8 transition-all duration-500 shadow-2xl hover:shadow-3xl"
-                >
-                  <div className="mb-6">
-                    <div className="flex items-center gap-3 mb-2">
-                      <IconComponent className="w-8 h-8 text-green-400" />
-                      <h3 className="text-2xl font-bold text-white">{category.title}</h3>
-                    </div>
-                    <p className="text-gray-400 text-sm">{category.description}</p>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    {category.skills.map((skill) => (
-                      <div
-                        key={skill.name}
-                        className="group relative bg-black/40 backdrop-blur-md border border-white/20 hover:border-white/40 rounded-xl p-4 transition-all duration-300"
-                      >
-                        <div
-                          className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"
-                          style={{ backgroundColor: `${skill.color}30` }}
-                        />
-                        
-                        <div className="relative z-10 flex items-center space-x-4">
-                          <div className="w-12 h-12 relative flex-shrink-0">
-                            {skill.name === "SQL" ? (
-                              <div
-                                className="w-full h-full rounded-lg flex items-center justify-center text-white font-bold text-xs group-hover:drop-shadow-lg transition-all duration-300"
-                                style={{
-                                  backgroundColor: skill.color,
-                                  filter: `drop-shadow(0 0 10px ${skill.color}40)`,
-                                  boxShadow: `0 0 20px ${skill.color}40`,
-                                }}
-                              >
-                                SQL
-                              </div>
-                            ) : (
-                              <Image
-                                src={skill.icon || "/placeholder.svg"}
-                                alt={skill.name}
-                                width={48}
-                                height={48}
-                                className="w-full h-full object-contain group-hover:drop-shadow-lg transition-all duration-300"
-                                style={{
-                                  filter: `drop-shadow(0 0 10px ${skill.color}40)`,
-                                }}
-                              />
-                            )}
-                          </div>
-                          
-                          <div className="flex-1">
-                            <h4
-                              className="text-white font-medium text-sm mb-1 group-hover:text-white transition-colors duration-300"
-                              style={{
-                                textShadow: `0 0 10px ${skill.color}20`,
-                              }}
-                            >
-                              {skill.name}
-                            </h4>
-                            <p className="text-gray-400 text-xs leading-relaxed">
-                              {skill.description}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* Competencies Section */}
-        <section className="mb-20">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-12 text-center">
-            Competencias Profesionales
-          </h2>
-          
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {competencies.map((competency, index) => {
-              const IconComponent = competency.icon
-              return (
-                <div
-                  key={competency.title}
-                  className="group bg-black/40 backdrop-blur-md border-2 border-white/20 hover:border-white/40 rounded-2xl p-6 transition-all duration-500 shadow-2xl hover:shadow-3xl"
-                >
-                  <div
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"
-                    style={{ backgroundColor: `${competency.color}20` }}
-                  />
-                  
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div
-                        className="p-3 rounded-xl"
-                        style={{ backgroundColor: `${competency.color}20` }}
-                      >
-                        <IconComponent 
-                          className="w-6 h-6"
-                          style={{ color: competency.color }}
-                        />
-                      </div>
-                      <h3 className="text-xl font-bold text-white">{competency.title}</h3>
-                    </div>
-                    
-                    <p className="text-gray-300 mb-6 text-sm leading-relaxed">
-                      {competency.description}
-                    </p>
-                    
-                    <div className="space-y-3">
-                      {competency.attributes.map((attribute, attributeIndex) => (
-                        <div key={attributeIndex} className="flex items-start gap-3">
-                          <div 
-                            className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
-                            style={{ backgroundColor: competency.color }}
-                          />
-                          <span className="text-gray-300 text-sm leading-relaxed">
-                            {attribute}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
       </main>
-    </div>
+      <Footer />
+    </>
   )
 }

@@ -1,331 +1,182 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { Bot, Globe, BarChart3, Server, Zap, Star, ArrowUpRight, Clock, Eye } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { useState } from "react"
+import Image from "next/image"
+import { SERVICES, SITE_INFO } from "@/lib/site-data"
+import { useLanguage } from "@/lib/language-context"
+import { EN_SERVICES, getCopy } from "@/lib/translations"
+import { SpotlightCard } from "@/components/interactive-primitives"
+import {
+  BrandArrowIcon,
+  BrandCheckIcon,
+  BrandChevronIcon,
+  BrandServiceIcon,
+} from "@/components/brand-icons"
+import { TechPill } from "@/components/tech-icons"
+import { BlurText } from "@/components/reactbits/text-effects"
+import { Magnet } from "@/components/reactbits/magnet"
+import { GlareHover } from "@/components/reactbits/glare-hover"
+import { GradientText } from "@/components/reactbits/gradient-text"
+import { AuroraBackdrop } from "@/components/reactbits/aurora-canvas"
+import { AnimatedContent } from "@/components/reactbits/animated-content"
 
 export function ServicesSection() {
-
-  const services = [
-    {
-      title: "Chatbot con IA",
-      description: "Chatbots inteligentes integrados con OpenAI para atención al cliente",
-      icon: <Bot className="w-8 h-8" />,
-      price: "Desde $100",
-      delivery: "5-7 días",
-      features: ["OpenAI Integration", "Conversaciones Naturales", "Personalizable", "Multi-plataforma"],
-      gradient: "from-blue-500 to-cyan-500",
-      bgGradient: "from-blue-500/10 to-cyan-500/10",
-      borderGradient: "from-blue-400/30 to-cyan-400/30",
-      shadowColor: "shadow-blue-500/20",
-    },
-    {
-      title: "Aplicaciones Web",
-      description: "Aplicaciones web modernas con React, Next.js y tecnologías actuales",
-      icon: <Globe className="w-8 h-8" />,
-      price: "Desde $150",
-      delivery: "7-14 días",
-      features: ["React/Next.js", "Responsive Design", "SEO Optimizado", "Performance"],
-      gradient: "from-purple-500 to-pink-500",
-      bgGradient: "from-purple-500/10 to-pink-500/10",
-      borderGradient: "from-purple-400/30 to-pink-400/30",
-      shadowColor: "shadow-purple-500/20",
-    },
-    {
-      title: "Dashboard Empresarial",
-      description: "Dashboards interactivos para visualización de datos y métricas",
-      icon: <BarChart3 className="w-8 h-8" />,
-      price: "Desde $200",
-      delivery: "10-15 días",
-      features: ["Visualización de Datos", "Gráficos Interactivos", "Tiempo Real", "Exportación"],
-      gradient: "from-green-500 to-emerald-500",
-      bgGradient: "from-green-500/10 to-emerald-500/10",
-      borderGradient: "from-green-400/30 to-emerald-400/30",
-      shadowColor: "shadow-green-500/20",
-    },
-    {
-      title: "Backend & APIs",
-      description: "APIs robustas con Node.js, Express y bases de datos modernas",
-      icon: <Server className="w-8 h-8" />,
-      price: "Desde $120",
-      delivery: "7-12 días",
-      features: ["Node.js/Express", "MongoDB/SQL", "Autenticación", "Documentación"],
-      gradient: "from-orange-500 to-red-500",
-      bgGradient: "from-orange-500/10 to-red-500/10",
-      borderGradient: "from-orange-400/30 to-red-400/30",
-      shadowColor: "shadow-orange-500/20",
-    },
-  ]
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 50, rotateX: -90 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      rotateX: 0,
-      transition: {
-        duration: 0.8,
-        ease: "easeInOut",
-      },
-    },
-  }
+  const { lang } = useLanguage()
+  const t = getCopy(lang).services
+  const [expandedId, setExpandedId] = useState<string | null>(null)
 
   return (
-    <section id="servicios" className="min-h-[100vh] py-20 relative overflow-hidden bg-black">
-      {/* Animated Grid Background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: `
-              linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px),
-              linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px)
-            `,
-            backgroundSize: "60px 60px",
-          }}
-          animate={{
-            backgroundPosition: ["0px 0px", "60px 60px"],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "linear",
-          }}
-        />
+    <section
+      id="servicios"
+      className="relative scroll-mt-20 overflow-hidden border-t border-white/10 bg-carbon py-8 sm:py-11"
+    >
+      <AuroraBackdrop intensity={0.13} />
 
-        {/* Floating Tech Icons */}
-        <motion.div
-          className="absolute top-1/4 left-1/6 w-16 h-16 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center backdrop-blur-sm border border-blue-400/30"
-          animate={{
-            y: [0, -30, 0],
-            rotate: [0, 180, 360],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-          }}
-          style={{
-            boxShadow: "0 0 30px rgba(0, 212, 255, 0.3)",
-          }}
-        >
-          <Bot className="w-8 h-8 text-blue-400" />
-        </motion.div>
-
-        <motion.div
-          className="absolute top-1/3 right-1/4 w-14 h-14 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-purple-400/30"
-          animate={{
-            x: [0, 40, 0],
-            y: [0, -20, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-          style={{
-            boxShadow: "0 0 30px rgba(255, 0, 128, 0.3)",
-          }}
-        >
-          <Globe className="w-7 h-7 text-purple-400" />
-        </motion.div>
-
-        <motion.div
-          className="absolute bottom-1/3 left-1/4 w-12 h-12 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg flex items-center justify-center backdrop-blur-sm border border-green-400/30"
-          animate={{
-            rotate: [0, -180, 0],
-            scale: [1, 1.3, 1],
-            opacity: [0.7, 1, 0.7],
-          }}
-          transition={{
-            duration: 7,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-            delay: 2,
-          }}
-          style={{
-            boxShadow: "0 0 30px rgba(0, 255, 136, 0.3)",
-          }}
-        >
-          <BarChart3 className="w-6 h-6 text-green-400" />
-        </motion.div>
-
-        <motion.div
-          className="absolute bottom-1/4 right-1/6 w-18 h-18 bg-gradient-to-r from-orange-500/20 to-red-500/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-orange-400/30"
-          animate={{
-            y: [0, 25, 0],
-            x: [0, -15, 0],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 5,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-            delay: 3,
-          }}
-          style={{
-            boxShadow: "0 0 30px rgba(255, 165, 0, 0.3)",
-          }}
-        >
-          <Server className="w-8 h-8 text-orange-400" />
-        </motion.div>
-
-        {/* Gradient Orbs */}
-        <motion.div
-          className="absolute top-1/2 left-1/2 w-32 h-32 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-xl"
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 4,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-          }}
-        />
-      </div>
-
-      <div className="container mx-auto px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-yellow-400/30 rounded-full px-6 py-3 mb-8 shadow-lg"
-            style={{
-              boxShadow: "0 0 20px rgba(255, 215, 0, 0.2)",
-            }}
-          >
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-            >
-              <Zap className="w-4 h-4 text-yellow-400" />
-            </motion.div>
-            <span className="text-sm text-white font-medium">Servicios Especializados</span>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <BlurText
+              key={`srv-h-${lang}`}
+              text={t.heading}
+              className="font-display text-3xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl"
+            />
+            <p className="mt-3 text-sm leading-relaxed text-titanium-muted sm:text-base">
+              {t.subtitle}
+            </p>
           </div>
-
-          <h2 className="text-6xl md:text-8xl font-black mb-6 text-white">
-            {"SERVICIOS".split("").map((letter, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                whileHover={{
-                  scale: 1.1,
-                  color: "#00D4FF",
-                  textShadow: "0 0 20px rgba(0, 212, 255, 0.8)",
-                }}
-              >
-                {letter}
-              </motion.span>
-            ))}
-          </h2>
-
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto font-light">
-            Soluciones innovadoras combinando desarrollo web con inteligencia artificial
-          </p>
+          <Magnet strength={0.22} className="self-start lg:self-auto">
+            <a
+              href={SITE_INFO.links.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-crimson px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-crimson-hover"
+            >
+              {t.ctaTop}
+              <BrandArrowIcon className="h-4 w-4" />
+            </a>
+          </Magnet>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {services.map((service, index) => (
-            <motion.div
-              key={service.title}
-              whileHover={{
-                y: -20,
-                scale: 1.02,
-                rotateY: 5,
-                transition: { duration: 0.3 },
-              }}
-              className="group relative"
-            >
-              <Card
-                className={`bg-gradient-to-br ${service.bgGradient} backdrop-blur-sm border-2 border-white/10 hover:border-white/20 transition-all duration-500 h-full relative overflow-hidden ${service.shadowColor} shadow-xl hover:shadow-2xl`}
+        {/* 2x2 Visual Spotlight + GlareHover Service Showcase Grid */}
+        <div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
+          {SERVICES.map((service, idx) => {
+            const isExpanded = expandedId === service.id
+            const enSrv = lang === "en" ? EN_SERVICES[service.id] : null
+            const title = enSrv ? enSrv.title : service.title
+            const desc = enSrv ? enSrv.description : service.description
+            const deliverables = enSrv
+              ? enSrv.deliverables
+              : service.deliverables
+            const timeline = enSrv ? enSrv.timeline : service.timeline
+            const waPrompt = enSrv
+              ? enSrv.whatsappPrompt
+              : service.whatsappPrompt
+            const waUrl = `https://wa.me/${SITE_INFO.whatsappNumber}?text=${encodeURIComponent(
+              waPrompt
+            )}`
+
+            return (
+              <AnimatedContent
+                key={service.id}
+                delay={(idx % 2) * 0.08}
+                distance={22}
+                className="h-full"
               >
-                {/* Animated Border */}
-                <motion.div
-                  className={`absolute inset-0 bg-gradient-to-r ${service.borderGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-lg`}
-                  style={{ padding: "2px" }}
-                >
-                  <div className={`w-full h-full bg-gradient-to-br ${service.bgGradient} rounded-lg`} />
-                </motion.div>
+                <SpotlightCard className="h-full rounded-3xl border border-white/10 bg-carbon-elevated transition-colors hover:border-crimson/55">
+                  <GlareHover className="relative aspect-[1024/615] w-full border-b border-white/10 bg-void">
+                    <Image
+                      src={service.image}
+                      alt={service.imageAlt}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 768px) 95vw, 48vw"
+                      className="object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-carbon-elevated/80 to-transparent"
+                    />
+                  </GlareHover>
 
-                <CardContent className="p-6 relative z-10">
-                  {/* Icon */}
-                  <motion.div
-                    className="text-white mb-4 flex justify-center relative"
-                    whileHover={{
-                      rotate: 360,
-                      scale: 1.2,
-                    }}
-                    transition={{ duration: 0.6 }}
-                  >
-                    <div className={`p-4 rounded-2xl bg-gradient-to-r ${service.gradient} shadow-lg`}>
-                      {service.icon}
-                    </div>
-                  </motion.div>
-
-                  {/* Title */}
-                  <h3 className="text-lg font-bold mb-2 text-white text-center">{service.title}</h3>
-
-                  {/* Description */}
-                  <p className="text-gray-300 mb-4 font-light text-sm text-center">{service.description}</p>
-
-                  {/* Price & Delivery */}
-                  <div className="flex justify-between items-center mb-4">
-                    <Badge
-                      variant="outline"
-                      className={`bg-gradient-to-r ${service.gradient} text-white border-0 shadow-md`}
-                    >
-                      {service.price}
-                    </Badge>
-                    <div className="flex items-center gap-1 text-xs text-gray-400">
-                      <Clock className="w-3 h-3" />
-                      {service.delivery}
-                    </div>
-                  </div>
-
-                  {/* Features */}
-                  <div className="space-y-1 mb-6">
-                    {service.features.slice(0, 3).map((feature, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-gray-300">
-                        <Star className="w-2 h-2 text-yellow-400" />
-                        {feature}
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                    <div>
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-void/70 px-2.5 py-1 text-xs font-semibold text-titanium">
+                          <BrandServiceIcon
+                            serviceId={service.id}
+                            className="h-3.5 w-3.5 text-white"
+                          />
+                          {timeline}
+                        </span>
+                        <span className="font-display text-xs font-bold tracking-wider">
+                          <GradientText>{service.number}</GradientText>
+                        </span>
                       </div>
-                    ))}
+                      <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+                        {title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-titanium-muted">
+                        {desc}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : service.id)
+                        }
+                        aria-expanded={isExpanded}
+                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-crimson-bright transition-colors hover:text-white"
+                      >
+                        {isExpanded ? t.hideDeliverables : t.showDeliverables}
+                        <BrandChevronIcon
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            isExpanded ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <div
+                        className={`grid transition-all duration-300 ${
+                          isExpanded
+                            ? "mt-3 grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <ul className="space-y-2 rounded-xl border border-white/10 bg-void/60 p-3.5 text-xs text-titanium-muted">
+                            {deliverables.map((item) => (
+                              <li key={item} className="flex items-start gap-2">
+                                <BrandCheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                      <div className="flex flex-1 flex-wrap gap-1.5">
+                        {service.stack.slice(0, 4).map((tech) => (
+                          <TechPill key={tech} name={tech} />
+                        ))}
+                      </div>
+
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 py-2 text-xs font-semibold leading-none text-void transition-colors hover:bg-crimson hover:text-white"
+                      >
+                        {t.quoteBtn}
+                        <BrandArrowIcon className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </div>
                   </div>
-
-                  {/* CTA Button */}
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button
-                      size="sm"
-                      className={`w-full bg-gradient-to-r ${service.gradient} hover:opacity-90 text-white border-0 text-xs shadow-lg`}
-                    >
-                      <Eye className="w-3 h-3 mr-1" />
-                      Ver más
-                    </Button>
-                  </motion.div>
-
-                  {/* Hover Arrow */}
-                  <motion.div
-                    className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    whileHover={{ scale: 1.2, rotate: 45 }}
-                  >
-                    <ArrowUpRight className="w-4 h-4 text-gray-300" />
-                  </motion.div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                </SpotlightCard>
+              </AnimatedContent>
+            )
+          })}
         </div>
       </div>
     </section>

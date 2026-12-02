@@ -4,9 +4,7 @@
 
 export const imageConfig = {
   // Imágenes críticas - cargar con prioridad
-  critical: [
-
-  ],
+  critical: [] as string[],
   
   // Configuración por categoría
   categories: {
@@ -37,7 +35,7 @@ export function useOptimizedImage(imagePath: string) {
                   imagePath.includes('icons/') ? 'icons' :
                   imageConfig.critical.includes(imagePath) ? 'critical' : 'default';
   
-  return imageConfig.categories[category] || {
+  return category !== 'default' ? imageConfig.categories[category] : {
     priority: false,
     quality: 75,
     loading: 'lazy',
