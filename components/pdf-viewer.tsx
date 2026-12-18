@@ -6,37 +6,53 @@ import { Button } from "@/components/ui/button"
 
 interface PDFViewerProps {
   fileUrl: string
+  downloadName?: string
+  lang?: "es" | "en"
   onLoad?: () => void
   onError?: () => void
 }
 
-export default function PDFViewer({ fileUrl, onLoad, onError }: PDFViewerProps) {
+export default function PDFViewer({
+  fileUrl,
+  downloadName = "CV_Max_Uriel_Sanchez_Diaz_MaxitoDev.pdf",
+  lang = "es",
+  onLoad,
+  onError,
+}: PDFViewerProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [showFallback, setShowFallback] = useState(false)
+  const isEn = lang === "en"
 
   useEffect(() => {
-    // Detect mobile device
+    setIsLoaded(false)
+    setShowFallback(false)
+  }, [fileUrl])
+
+  useEffect(() => {
     const checkMobile = () => {
-      const mobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+      const mobile =
+        window.innerWidth < 768 ||
+        /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        )
       setIsMobile(mobile)
-      // Show fallback immediately on mobile due to iframe PDF issues
       if (mobile) {
         setShowFallback(true)
         onLoad?.()
       }
     }
-    
+
     checkMobile()
-    window.addEventListener('resize', checkMobile)
-    
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
+    window.addEventListener("resize", checkMobile)
+
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [onLoad])
 
   useEffect(() => {
-    if (isMobile) return // Skip iframe setup on mobile
-    
+    if (isMobile) return
+
     const iframe = iframeRef.current
     if (!iframe) return
 
@@ -57,59 +73,62 @@ export default function PDFViewer({ fileUrl, onLoad, onError }: PDFViewerProps) 
       }
     }, 5000)
 
-    iframe.addEventListener('load', handleLoad)
-    iframe.addEventListener('error', handleError)
+    iframe.addEventListener("load", handleLoad)
+    iframe.addEventListener("error", handleError)
 
     return () => {
-      iframe.removeEventListener('load', handleLoad)
-      iframe.removeEventListener('error', handleError)
+      iframe.removeEventListener("load", handleLoad)
+      iframe.removeEventListener("error", handleError)
       clearTimeout(loadTimeout)
     }
   }, [fileUrl, onLoad, onError, isLoaded, isMobile])
 
-  // Mobile fallback UI
   if (isMobile || showFallback) {
     return (
-      <div className="w-full h-full bg-gradient-to-br from-gray-900 to-black flex flex-col items-center justify-center p-6 text-center">
-        <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 max-w-sm w-full">
-          <FileText className="w-16 h-16 mx-auto mb-6 text-blue-400" />
-          <h3 className="text-xl font-semibold text-white mb-4">
-            Ver Curriculum Vitae
+      <div className="flex h-full w-full flex-col items-center justify-center bg-void p-6 text-center">
+        <div className="w-full max-w-sm rounded-2xl border border-white/12 bg-carbon-elevated p-8">
+          <FileText className="mx-auto mb-5 h-14 w-14 text-crimson-bright" />
+          <h3 className="mb-3 font-display text-xl font-bold text-white">
+            {isEn ? "View Resume (PDF)" : "Ver Curriculum Vitae"}
           </h3>
-          <p className="text-white/70 text-sm mb-6 leading-relaxed">
-            {isMobile 
-              ? "Para una mejor experiencia en móvil, abre el PDF directamente:" 
-              : "El visor no está disponible. Abre el PDF directamente:"}
+          <p className="mb-6 text-sm leading-relaxed text-titanium-muted">
+            {isMobile
+              ? isEn
+                ? "For the best mobile experience, open or download the PDF directly:"
+                : "Para una mejor experiencia en móvil, abre o descarga el PDF directamente:"
+              : isEn
+                ? "The inline viewer is unavailable. Open or download the PDF directly:"
+                : "El visor no está disponible. Abre o descarga el PDF directamente:"}
           </p>
-          
+
           <div className="space-y-3">
             <a
               href={fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-crimson px-6 py-3 font-semibold text-white transition-colors hover:bg-crimson-hover"
             >
-              <ExternalLink className="w-4 h-4" />
-              <span>Abrir PDF</span>
+              <ExternalLink className="h-4 w-4" />
+              <span>{isEn ? "Open PDF" : "Abrir PDF"}</span>
             </a>
-            
+
             <a
               href={fileUrl}
-              download="cv_MaxUrielSanchezDiaz.pdf"
-              className="w-full inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-xl font-medium border border-white/20 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+              download={downloadName}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-medium text-white transition-colors hover:border-crimson/50 hover:bg-white/10"
             >
-              <FileText className="w-4 h-4" />
-              <span>Descargar</span>
+              <FileText className="h-4 w-4" />
+              <span>{isEn ? "Download PDF" : "Descargar PDF"}</span>
             </a>
           </div>
-          
+
           {!isMobile && (
             <Button
               onClick={() => setShowFallback(false)}
               variant="ghost"
-              className="mt-4 text-white/60 hover:text-white hover:bg-white/5 text-sm"
+              className="mt-4 text-sm text-titanium-muted hover:bg-white/5 hover:text-white"
             >
-              Intentar cargar visor nuevamente
+              {isEn ? "Retry inline viewer" : "Intentar cargar visor nuevamente"}
             </Button>
           )}
         </div>
@@ -117,20 +136,25 @@ export default function PDFViewer({ fileUrl, onLoad, onError }: PDFViewerProps) 
     )
   }
 
-  // Desktop iframe viewer
   return (
     <iframe
       ref={iframeRef}
-      src={`${fileUrl}#toolbar=1&navpanes=1&scrollbar=1`}
-      title="Curriculum Vitae - Documento PDF"
-      className="w-full h-full bg-black border-none transition-opacity duration-300"
-      style={{ 
-        width: '100%',
-        height: '100%',
-        opacity: isLoaded ? 1 : 0.8
+      src={`${fileUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+      title={
+        isEn
+          ? "Resume - Max Uriel Sanchez Diaz"
+          : "Curriculum Vitae - Max Uriel Sánchez Díaz"
+      }
+      className="h-full w-full border-none bg-void transition-opacity duration-300"
+      style={{
+        width: "100%",
+        height: "100%",
+        opacity: isLoaded ? 1 : 0.85,
       }}
       allowFullScreen
-      aria-label="Visor de PDF del Curriculum Vitae"
+      aria-label={
+        isEn ? "Resume PDF viewer" : "Visor de PDF del Curriculum Vitae"
+      }
       role="application"
       loading="lazy"
     />
